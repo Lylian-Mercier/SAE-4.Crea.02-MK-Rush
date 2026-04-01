@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f0f1e">
+    <title>MK Rush</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══════════ WRAPPER ══════════ -->
+<div id="game-wrapper">
+
+    <!-- ══ ÉCRAN MENU ══ -->
+    <div id="screen-menu" class="screen active">
+        <div class="mk-title">
+            <span class="mk-title-top">MK</span>
+            <span class="mk-title-bot">RUSH</span>
+        </div>
+        <p class="mk-sub">Évite les obstacles !<br>Collecte 5 items pour gagner.</p>
+        <button class="mk-btn btn-red"  id="btn-play">▶ &nbsp;START</button>
+        <button class="mk-btn btn-blue" id="btn-settings">⚙ &nbsp;SETTINGS</button>
+    </div>
+
+    <!-- ══ ÉCRAN SETTINGS ══ -->
+    <div id="screen-settings" class="screen">
+        <h2 class="mk-h2">⚙ SETTINGS</h2>
+        <div class="slider-row">
+            <label>🎵 MUSIQUE</label>
+            <input type="range" id="vol-music" min="0" max="100" value="50">
+            <span id="lbl-music">50%</span>
+        </div>
+        <div class="slider-row">
+            <label>🔊 BRUITAGES</label>
+            <input type="range" id="vol-sfx" min="0" max="100" value="100">
+            <span id="lbl-sfx">100%</span>
+        </div>
+        <button class="mk-btn btn-gray" id="btn-back">← RETOUR</button>
+    </div>
+
+    <!-- ══ ÉCRAN VICTOIRE ══ -->
+    <div id="screen-win" class="screen">
+        <div class="mk-title">
+            <span class="mk-title-bot">VICTOIRE!</span>
+        </div>
+        <div class="promotional-code">Code promo : MKWIN</div>
+        <p class="win-detail" id="win-detail"></p>
+        <button class="mk-btn btn-gold"  id="btn-replay">▶ REJOUER</button>
+        <button class="mk-btn btn-gray"  id="btn-menu">🏠 MENU</button>
+    </div>
+
+    <!-- ══ CANVAS p5 (caché jusqu'au START) ══ -->
+    <div id="canvas-container" style="display:none"></div>
+
+</div>
+
+<!-- libs -->
+<script src="lib/p5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/addons/p5.sound.min.js"></script>
+<script src="lib/p5.play.js"></script>
+<script src="script.js"></script>
+
+<script>
+// ══════════════════════════════
+//  Navigation entre écrans
+// ══════════════════════════════
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    document.getElementById('canvas-container').style.display = 'none';
+    var el = document.getElementById(id);
+    if (el) el.classList.add('active');
+}
+function showCanvas() {
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    document.getElementById('canvas-container').style.display = 'flex';
+}
+
+// ── Boutons menu ──
+var btnPlay = document.getElementById('btn-play');
+var btnSettings = document.getElementById('btn-settings');
+var btnBack = document.getElementById('btn-back');
+var btnReplay = document.getElementById('btn-replay');
+var btnMenu = document.getElementById('btn-menu');
+
+// Utiliser touchend pour les mobiles + click pour desktop
+function addMobileClickListener(btn, callback) {
+    if (btn) {
+        btn.addEventListener('click', callback);
+        btn.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            callback();
+        });
+    }
+}
+
+addMobileClickListener(btnPlay, function(){
+    showCanvas();
+    if (typeof gameStart === 'function') gameStart();
+});
+
+addMobileClickListener(btnSettings, function(){
+    showScreen('screen-settings');
+});
+
+addMobileClickListener(btnBack, function(){
+    showScreen('screen-menu');
+});
+
+addMobileClickListener(btnReplay, function(){
+    showCanvas();
+    if (typeof gameStart === 'function') gameStart();
+});
+
+addMobileClickListener(btnMenu, function(){
+    if (typeof gameStop === 'function') gameStop();
+    showScreen('screen-menu');
+});
+
+// ── Sliders volume ──
+document.getElementById('vol-music').addEventListener('input', function(){
+    document.getElementById('lbl-music').textContent = this.value + '%';
+    window.volumeMusic = this.value / 100;
+    if (typeof applyVolumes === 'function') applyVolumes();
+});
+document.getElementById('vol-sfx').addEventListener('input', function(){
+    document.getElementById('lbl-sfx').textContent = this.value + '%';
+    window.volumeSfx = this.value / 100;
+    if (typeof applyVolumes === 'function') applyVolumes();
+});
+
+// Valeurs initiales
+window.volumeMusic = 0.5;
+window.volumeSfx   = 1.0;
+
+// Appelée par script.js quand la partie est gagnée
+window.triggerWin = function(coins, stars) {
+    document.getElementById('win-detail').innerHTML =
+        '🪙 Pièces : ' + coins + '&nbsp;&nbsp;|&nbsp;&nbsp;⭐ Étoiles : ' + stars;
+    showScreen('screen-win');
+};
+</script>
+
+</body>
+</html>
